@@ -11,11 +11,15 @@ import { ApiTags, ApiOperation, ApiResponse, ApiQuery } from '@nestjs/swagger';
 import { ChatService } from './chat.service';
 import { SendMessageDto, MessageRole } from './dto/chat.dto';
 import { Message } from '@prisma/client';
+import { RagService } from '../rag/rag.service';
 
 @ApiTags('Chat')
 @Controller('chat')
 export class ChatController {
-  constructor(private readonly chatService: ChatService) {}
+  constructor(
+    private readonly chatService: ChatService,
+    private readonly ragService: RagService,
+  ) {}
 
   @Post('message')
   @ApiOperation({ summary: 'Send a message' })
@@ -31,9 +35,15 @@ export class ChatController {
       documentId: sendMessageDto.documentId,
     });
 
-    // TODO: Process with AI and create assistant response
+    // RAG answer via Qdrant + Gemini
+    const rag = await this.ragService.query({
+      query: sendMessageDto.message,
+      documentId: sendMessageDto.documentId,
+      documentIds: sendMessageDto.documentIds,
+    });
+
     const assistantMessage = await this.chatService.createMessage({
-      content: `I received your message: "${sendMessageDto.message}". This is a placeholder response. AI integration will be added later.`,
+      content: rag.answer,
       role: MessageRole.ASSISTANT,
       documentId: sendMessageDto.documentId,
     });

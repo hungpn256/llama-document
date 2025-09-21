@@ -4,6 +4,7 @@ import * as fs from 'fs';
 import * as multer from 'multer';
 import { DocumentService } from '../documents/document.service';
 import { MulterConfigService } from '../../common/multer/multer-config.service';
+import { RagService } from '../rag/rag.service';
 
 @Injectable()
 export class UploadService {
@@ -13,6 +14,7 @@ export class UploadService {
     private readonly configService: ConfigService,
     private readonly documentService: DocumentService,
     private readonly multerConfigService: MulterConfigService,
+    private readonly ragService: RagService,
   ) {
     this.uploadPath = this.configService.get<string>(
       'UPLOAD_PATH',
@@ -48,6 +50,19 @@ export class UploadService {
         size: file.size,
         path: file.path,
       });
+
+      // Ingest asynchronously (do not block upload response)
+      this.ragService
+        .ingest({
+          documentId: document.id,
+          path: document.path,
+          filename: document.originalName,
+          mimeType: document.mimeType,
+        })
+        .catch((err) => {
+          // swallow and log; ingestion retries can be added later
+          console.error('Ingest error:', err);
+        });
 
       return {
         id: document.id,

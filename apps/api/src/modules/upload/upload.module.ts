@@ -4,9 +4,10 @@ import { UploadService } from './upload.service';
 import { DocumentsModule } from '../documents/documents.module';
 import { MulterConfigService } from '../../common/multer/multer-config.service';
 import { DatabaseModule } from '../../common/database/database.module';
+import { RagModule } from '../rag/rag.module';
 
 @Module({
-  imports: [DocumentsModule, DatabaseModule],
+  imports: [DocumentsModule, DatabaseModule, RagModule],
   controllers: [UploadController],
   providers: [UploadService, MulterConfigService],
   exports: [UploadService],

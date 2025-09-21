@@ -1,4 +1,4 @@
-version: "3.8"
+version: '3.8'
 
 services:
   # PostgreSQL Database
@@ -10,16 +10,16 @@ services:
       POSTGRES_DB: chat_document
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: postgres123
-      POSTGRES_INITDB_ARGS: "--encoding=UTF-8 --lc-collate=C --lc-ctype=C"
+      POSTGRES_INITDB_ARGS: '--encoding=UTF-8 --lc-collate=C --lc-ctype=C'
     ports:
-      - "5432:5432"
+      - '5432:5432'
     volumes:
       - postgres_data:/var/lib/postgresql/data
       - ./docker/postgres/init:/docker-entrypoint-initdb.d
     networks:
       - chat-document-network
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U postgres -d chat_document"]
+      test: ['CMD-SHELL', 'pg_isready -U postgres -d chat_document']
       interval: 10s
       timeout: 5s
       retries: 5
@@ -30,17 +30,35 @@ services:
     container_name: chat-document-redis
     restart: unless-stopped
     ports:
-      - "6379:6379"
+      - '6379:6379'
     volumes:
       - redis_data:/data
     networks:
       - chat-document-network
     healthcheck:
-      test: ["CMD", "redis-cli", "ping"]
+      test: ['CMD', 'redis-cli', 'ping']
       interval: 10s
       timeout: 5s
       retries: 5
     command: redis-server --appendonly yes
+
+  # Qdrant Vector DB
+  qdrant:
+    image: qdrant/qdrant:latest
+    container_name: chat-document-qdrant
+    restart: unless-stopped
+    ports:
+      - '6333:6333' # REST
+      - '6334:6334' # gRPC
+    volumes:
+      - qdrant_data:/qdrant/storage
+    networks:
+      - chat-document-network
+    healthcheck:
+      test: ['CMD', 'wget', '--spider', '-q', 'http://localhost:6333/readyz']
+      interval: 10s
+      timeout: 5s
+      retries: 5
 
   # NestJS Backend API
   api:
@@ -54,8 +72,17 @@ services:
       DATABASE_URL: postgresql://postgres:postgres123@postgres:5432/chat_document
       REDIS_URL: redis://redis:6379
       PORT: 3001
+      # AI (Gemini + Qdrant)
+      GEMINI_API_KEY: ${GEMINI_API_KEY}
+      LLM_PROVIDER: ${LLM_PROVIDER:-gemini}
+      LLM_MODEL: ${LLM_MODEL:-gemini-1.5-flash}
+      EMBEDDING_PROVIDER: ${EMBEDDING_PROVIDER:-gemini}
+      EMBEDDING_MODEL: ${EMBEDDING_MODEL:-text-embedding-004}
+      # Qdrant connection
+      QDRANT_URL: ${QDRANT_URL:-http://qdrant:6333}
+      QDRANT_COLLECTION: ${QDRANT_COLLECTION:-chat-document}
     ports:
-      - "3001:3001"
+      - '3001:3001'
     volumes:
       - ./apps/api:/app
       - ./libs:/app/libs
@@ -65,6 +92,8 @@ services:
       postgres:
         condition: service_healthy
       redis:
+        condition: service_healthy
+      qdrant:
         condition: service_healthy
     networks:
       - chat-document-network
@@ -81,7 +110,7 @@ services:
       NODE_ENV: development
       NEXT_PUBLIC_API_URL: http://localhost:3001
     ports:
-      - "3000:3000"
+      - '3000:3000'
     volumes:
       - ./apps/web:/app
       - ./libs:/app/libs
@@ -98,9 +127,9 @@ volumes:
     driver: local
   redis_data:
     driver: local
+  qdrant_data:
+    driver: local
 
 networks:
   chat-document-network:
     driver: bridge
-
-

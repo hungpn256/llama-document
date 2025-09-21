@@ -7,6 +7,7 @@ import { AppService } from './app.service';
 import { DatabaseModule } from './common/database/database.module';
 import { UploadModule } from './modules/upload/upload.module';
 import { ChatModule } from './modules/chat/chat.module';
+import { RagModule } from './modules/rag/rag.module';
 
 @Module({
   imports: [
@@ -23,6 +24,7 @@ import { ChatModule } from './modules/chat/chat.module';
     DatabaseModule,
     UploadModule,
     ChatModule,
+    RagModule,
   ],
   controllers: [AppController],
   providers: [AppService],

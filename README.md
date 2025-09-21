@@ -212,9 +212,14 @@ npm run db:seed      # Seed database with sample data
 DATABASE_URL="postgresql://username:password@localhost:5432/chat_document"
 REDIS_URL="redis://localhost:6379"
 
-# AI Services
-OPENAI_API_KEY="your-openai-api-key"
-PINECONE_API_KEY="your-pinecone-api-key"
+# AI (LlamaIndex + Gemini + Qdrant)
+GEMINI_API_KEY="your-gemini-api-key"
+LLM_PROVIDER="gemini"
+LLM_MODEL="gemini-1.5-flash"
+EMBEDDING_PROVIDER="gemini"
+EMBEDDING_MODEL="text-embedding-004"
+QDRANT_URL="http://localhost:6333"
+QDRANT_COLLECTION="chat-document"
 
 # File Storage
 UPLOAD_PATH="./uploads"
@@ -224,6 +229,22 @@ MAX_FILE_SIZE=10485760  # 10MB
 JWT_SECRET="your-jwt-secret"
 JWT_EXPIRES_IN="7d"
 ```
+
+### RAG with LlamaIndex, Gemini, Qdrant
+
+Backend details live in `apps/api/README.md`.
+Quickstart:
+
+1. Qdrant is provisioned via Docker Compose (service `qdrant`, REST at 6333).
+2. Fill Gemini key and Qdrant URL/collection in `.env` files.
+   - Library used: `@google/genai`
+3. Start backend and frontend:
+
+```bash
+npm run dev
+```
+
+4. Upload documents via `POST /upload` (or UI), then ask via `POST /chat/message`.
 
 ## 📋 Features
 

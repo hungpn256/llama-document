@@ -1,4 +1,4 @@
-import { IsString, IsOptional, IsEnum } from 'class-validator';
+import { IsString, IsOptional, IsEnum, IsArray } from 'class-validator';
 import { ApiProperty } from '@nestjs/swagger';
 
 export enum MessageRole {
@@ -34,4 +34,14 @@ export class SendMessageDto {
   @IsOptional()
   @IsString()
   documentId?: string;
+
+  @ApiProperty({
+    description: 'Multiple Document IDs (optional)',
+    required: false,
+    type: [String],
+  })
+  @IsOptional()
+  @IsArray()
+  @IsString({ each: true })
+  documentIds?: string[];
 }
