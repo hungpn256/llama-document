@@ -1,0 +1,48 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+    provider = "prisma-client-js"
+}
+
+datasource db {
+    provider = "postgresql"
+    url      = env("DATABASE_URL")
+}
+
+model Document {
+    id           String   @id @default(cuid())
+    filename     String
+    originalName String
+    mimeType     String
+    size         Int
+    path         String
+    content      String? // Extracted text content
+    embedding    Json? // Vector embedding from AI Studio Free
+    createdAt    DateTime @default(now())
+    updatedAt    DateTime @updatedAt
+
+    // Relations
+    messages Message[]
+
+    @@map("documents")
+}
+
+model Message {
+    id         String      @id @default(cuid())
+    content    String
+    role       MessageRole
+    documentId String?
+    createdAt  DateTime    @default(now())
+    updatedAt  DateTime    @updatedAt
+
+    // Relations
+    document Document? @relation(fields: [documentId], references: [id], onDelete: Cascade)
+
+    @@map("messages")
+}
+
+enum MessageRole {
+    USER
+    ASSISTANT
+}
